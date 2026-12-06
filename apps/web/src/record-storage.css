@@ -1,0 +1,51 @@
+.record-storage {
+  border: 1px solid var(--legacy-color-dbe5ef);
+  border-radius: 12px;
+  margin-bottom: 18px;
+  background: var(--legacy-color-f7fafd);
+  color: var(--legacy-color-273d54);
+}
+.record-storage > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 12px 14px;
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 650;
+}
+.record-storage > summary::after {
+  content: '▸';
+  margin-left: auto;
+}
+.record-storage[open] > summary::after { transform: rotate(90deg); }
+.record-storage-body { padding: 0 14px 14px; font-size: 12px; line-height: 1.55; }
+.record-storage-body section { padding: 12px 0; border-top: 1px solid var(--legacy-color-dbe5ef); }
+.record-storage-body section:last-child { padding-bottom: 0; }
+.record-storage-body h3 { display: flex; align-items: center; gap: 7px; margin-bottom: 5px; font-size: 13px; }
+.record-storage-body dl { display: grid; gap: 6px; margin: 9px 0; }
+.record-storage-body dt { font-weight: 650; }
+.record-storage-body dd { margin: 0; overflow-wrap: anywhere; }
+.record-storage-body a { display: inline-flex; align-items: center; gap: 5px; }
+.stored-json summary { cursor: pointer; width: fit-content; font-weight: 650; }
+.stored-json pre {
+  max-height: 240px;
+  overflow: auto;
+  padding: 10px;
+  border-radius: 7px;
+  background: var(--legacy-color-eaf1f8);
+  font-size: 11px;
+}
+[data-theme=dark] .record-storage { color: var(--legacy-color-d6e4f1); background: var(--legacy-color-203147); border-color: var(--legacy-color-35485c); }
+[data-theme=dark] .record-storage-body section { border-color: var(--legacy-color-35485c); }
+[data-theme=dark] .stored-json pre { background: var(--legacy-color-142437); }
+
+.revision-history { margin-top: 8px; }
+.revision-history summary { cursor: pointer; font-weight: 650; }
+.revision-history ol, .revision-history ul { list-style: none; padding: 0; }
+.revision-history ol > li { border-top: 1px solid var(--dusk-line); padding: 10px 0; }
+.revision-history ul > li { display: grid; gap: 2px; margin-top: 7px; overflow-wrap: anywhere; }
+.revision-history strong { text-transform: capitalize; }
+.review-queue-nav:not(:empty) { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; }
+.review-queue-nav .secondary { min-height: 36px; }
+.review-queue-nav span { font-size: 12px; }

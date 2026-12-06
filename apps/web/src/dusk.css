@@ -1,0 +1,125 @@
+/* Dusk: navy surfaces, warm paper, and amber review actions. */
+.welcome-page.dusk-welcome {
+  --dusk-bg: var(--dusk-deep);
+  --dusk-surface: var(--dusk-slate);
+  --dusk-border: var(--dusk-line);
+  --dusk-ink: var(--dusk-text);
+  --dusk-muted: var(--dusk-caption);
+  --dusk-accent: var(--dusk-action);
+  background: var(--dusk-deep);
+  color: var(--dusk-ink);
+  color-scheme: dark;
+}
+.welcome-page.dusk-welcome .hero-backdrop {
+  background: radial-gradient(ellipse at 80% 22%, var(--legacy-color-253547), transparent 54%), var(--dusk-deep);
+}
+.welcome-page.dusk-welcome .hero-backdrop::after {
+  background: linear-gradient(90deg, var(--legacy-color-101924f2), var(--legacy-color-10192490)), linear-gradient(0deg, var(--dusk-deep), transparent 60%);
+}
+.dusk-welcome .hero-scene { opacity: .48; }
+.dusk-welcome .welcome-header {
+  min-height: 72px;
+  border-bottom: 1px solid var(--dusk-border);
+}
+.dusk-welcome .brand-mark, .dusk-workspace .brand-mark { background: var(--legacy-color-a76436); color: var(--legacy-color-fff7eb); }
+.dusk-welcome .brand .ai { color: var(--dusk-accent); }
+.dusk-welcome .welcome-header nav a, .dusk-welcome .welcome-description { color: var(--dusk-muted); }
+.dusk-welcome .welcome-header nav a:hover { color: var(--dusk-accent); }
+.dusk-welcome .welcome-access-link { color: var(--dusk-accent); background: var(--dusk-slate); border-color: var(--dusk-border); }
+.dusk-welcome .welcome-content {
+  gap: clamp(22px, 4vw, 60px);
+  padding-top: clamp(30px, 6vw, 90px);
+}
+.dusk-tour .welcome-content { grid-template-columns: minmax(0, .92fr) minmax(0, 1.08fr); align-items: center; }
+.dusk-signin .welcome-content { grid-template-columns: minmax(0, 1.06fr) minmax(0, .94fr); }
+.dusk-tour .welcome-account { grid-column: 1 / -1; max-width: 540px; width: 100%; margin: auto; }
+.dusk-signin .dusk-review-preview { grid-column: 1; }
+.dusk-signin .welcome-account { grid-area: 1 / 2 / span 2; align-self: start; }
+.dusk-welcome .welcome-story > h1 {
+  font-family: var(--dusk-display);
+  font-weight: 400;
+  color: var(--dusk-ink);
+  font-size: clamp(36px, 4.7vw, 68px);
+  letter-spacing: -.045em;
+  line-height: 1.04;
+  margin-top: 0;
+}
+.dusk-signin .welcome-story > h1 { font-size: clamp(34px, 4.1vw, 57px); }
+.dusk-welcome .welcome-description { max-width: 47ch; line-height: 1.65; }
+.dusk-welcome :is(.welcome-frictions li,.welcome-benefits,.welcome-try-note,.welcome-account-note) { color: var(--dusk-muted); }
+.dusk-welcome .welcome-frictions li > span { background: var(--dusk-accent); }
+.dusk-welcome .audience-tabs button { color: var(--dusk-muted); border-color: var(--dusk-border); background: var(--dusk-slate); }
+.dusk-welcome .audience-tabs button[aria-pressed=true] { color: var(--dusk-accent); border-color: var(--legacy-color-bd8c5d); background: var(--legacy-color-34291f); }
+.dusk-welcome .welcome-story > .welcome-try-link, .dusk-welcome .primary,
+.dusk-workspace .primary { background: var(--legacy-color-eeb776); color: var(--legacy-color-23180e); border-color: var(--legacy-color-eeb776); box-shadow: none; }
+.dusk-welcome .welcome-story > .welcome-try-link:hover, .dusk-welcome .primary:hover:not(:disabled),
+.dusk-workspace .primary:hover:not(:disabled) { background: var(--legacy-color-ffd49e); color: var(--legacy-color-23180e); }
+.dusk-welcome .welcome-preview {
+  max-width: none;
+  display: block;
+  border-radius: 12px;
+  background: var(--dusk-surface);
+  border-color: var(--dusk-border);
+  color: var(--dusk-ink);
+  box-shadow: 0 22px 60px var(--legacy-color-050a1159);
+}
+.dusk-welcome :is(.preview-top,.preview-top small,.preview-document small,.preview-fields small,.preview-bottom) { color: var(--dusk-muted); }
+.dusk-welcome :is(.preview-top,.preview-fields,.preview-fields > div,.preview-bottom) { border-color: var(--dusk-border); }
+.dusk-welcome .preview-bottom { background: var(--legacy-color-141f2d); }
+.dusk-welcome .preview-paper { background: var(--legacy-color-283646); color: var(--dusk-accent); }
+.dusk-welcome .preview-document .badge { background: var(--legacy-color-392e24); color: var(--legacy-color-ffd39a); white-space: nowrap; }
+.dusk-source-pair {
+  display: grid;
+  grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr);
+  gap: 12px;
+  padding: 0 17px 17px;
+}
+.dusk-invoice { min-width: 0; padding: 14px 12px; color: var(--legacy-color-31251e); background: var(--legacy-color-f4e9d8); border-radius: 3px; font-family: var(--legacy-font-18); }
+.dusk-invoice > strong { display: block; font-size: 13px; }
+.dusk-invoice > span { font-family: var(--legacy-font-19); font-size: 10px; }
+.dusk-invoice dl { margin: 13px 0 0; font-size: 10px; }
+.dusk-invoice dl div { display: flex; justify-content: space-between; gap: 4px; padding: 4px 0; }
+.dusk-invoice dd { margin: 0; white-space: nowrap; }
+.dusk-invoice-total { border-top: 1px solid var(--legacy-color-ab8b68); font-weight: 700; }
+.dusk-welcome .preview-fields { margin: 0; background: var(--legacy-color-121e2c); }
+.dusk-welcome .preview-fields > div { display: grid; grid-template-columns: 1fr auto; gap: 3px; padding: 7px 9px; }
+.dusk-welcome .preview-fields small { width: auto; }
+.dusk-welcome .preview-fields strong { grid-column: 1; }
+.dusk-welcome .preview-fields svg { grid-column: 2; grid-row: 2; color: var(--legacy-color-b4d7bd); }
+.dusk-welcome .preview-fields .preview-check-row { background: var(--legacy-color-392e24); }
+.dusk-welcome .preview-check-row a { color: var(--legacy-color-ffd39a); font-size: 10px; display: flex; align-items: center; gap: 3px; }
+.dusk-welcome .welcome-account .auth-card, .dusk-welcome .welcome-problem-grid > article {
+  background: var(--dusk-surface); border-color: var(--dusk-border); color: var(--dusk-ink); box-shadow: none;
+}
+.dusk-welcome .welcome-account .auth-card :is(h1,h2), .dusk-welcome .welcome-section-heading h2,
+.dusk-welcome .welcome-problem-grid :is(h3,h4) { color: var(--dusk-ink); }
+.dusk-welcome .welcome-section-heading h2, .dusk-welcome .auth-card h2 { font-family: var(--legacy-font-18); font-weight: 400; }
+.dusk-welcome .welcome-account .auth-card :is(p,small,label), .dusk-welcome .welcome-section-heading p,
+.dusk-welcome .welcome-problem-grid p, .dusk-welcome .welcome-footer { color: var(--dusk-muted); }
+.dusk-welcome .welcome-account .auth-card :is(input,select) { background: var(--dusk-deep); color: var(--dusk-ink); border-color: var(--legacy-color-57687a); }
+.dusk-welcome .welcome-account .auth-card :is(.text-button,.welcome-tour-create,.forgot-password) { color: var(--dusk-accent); }
+.dusk-welcome .welcome-solution, .dusk-welcome .welcome-footer { border-color: var(--dusk-border); }
+.dusk-welcome .welcome-pain-icon { background: var(--legacy-color-392e24); color: var(--dusk-accent); }
+.dusk-welcome .welcome-final-note { background: var(--dusk-surface); border-color: var(--dusk-border); }
+.dusk-welcome .welcome-final-note :is(p,strong) { color: var(--dusk-ink); }
+.dusk-welcome .welcome-final-note a { color: var(--dusk-accent); }
+.dusk-welcome :is(a,button,input,select,summary):focus-visible { outline: 2px solid var(--dusk-focus-dark); outline-offset: 4px; }
+.dusk-workspace .page-heading h1, .dusk-workspace .review-form-heading h3 { font-family: var(--legacy-font-18); font-weight: 400; }
+.dusk-workspace .nav.active { background: var(--legacy-color-f5e6d4); color: var(--legacy-color-65361c); }
+.dusk-workspace .page-heading .eyebrow { display: none; }
+.dusk-workspace .review-form-heading .badge.review_required { background: var(--legacy-color-f5e6d4); color: var(--legacy-color-65361c); }
+[data-theme=dark] .dusk-workspace :is(.sidebar,.topbar,.modal) { background: var(--legacy-color-182435); }
+[data-theme=dark] .dusk-workspace .nav.active { background: var(--legacy-color-3c3025); color: var(--legacy-color-ffd39a); }
+[data-theme=dark] .dusk-workspace .review-form-heading .badge.review_required { background: var(--legacy-color-3c3025); color: var(--legacy-color-ffd39a); }
+@media (max-width: 860px) {
+  .dusk-welcome .welcome-content { grid-template-columns: minmax(0,1fr); }
+  .dusk-welcome .welcome-account, .dusk-welcome .dusk-review-preview { grid-area: auto; }
+  .dusk-signin .welcome-account { grid-row: 1; }
+}
+@media (max-width: 420px) {
+  .dusk-source-pair { grid-template-columns: minmax(0,1fr); }
+  .dusk-welcome .preview-document { flex-wrap: wrap; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dusk-welcome *, .dusk-workspace * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

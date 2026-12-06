@@ -1,0 +1,15 @@
+# Pending invitation administration
+
+Owners and administrators can open **Team → Pending invitations** to see active, unused invitations for their current workspace. The panel displays the invited email, role and expiry, ten records per page. Refresh updates the list; accepted, expired and revoked codes disappear. Reviewer/viewer accounts cannot list or revoke invitations.
+
+Creating an invitation still produces a one-time email-bound code for manual sharing. Email delivery remains disabled by request. Listing never returns the original join code: the resource ID is the stored SHA-256 verifier. This identifier cannot itself be used to accept an invitation. A newly displayed code is cleared when that same invitation is successfully revoked from the panel.
+
+Revocation requires inline confirmation. Cancelling or pressing Escape returns keyboard focus to the original button. Successful revocation removes the pending verifier. Revocation does not remove a member who already joined; use member removal for that. If acceptance wins the race, revocation returns HTTP 409 and explains that existing membership remains.
+
+The API scopes listing and deletion to the authenticated workspace and requires an owner/admin role. The UI verifies the returned workspace and sends `X-Workspace-ID` on deletion. The mutation uses the same account transaction lock as invitation acceptance on SQLite and PostgreSQL. Another workspace's ID returns 404; stale mutation scope returns 409. GET accepts limits 1–50 and offsets 0–10000, with stable expiry/ID ordering. No schema migration was required.
+
+List requests have a ten-second deadline and revocation has a fifteen-second deadline. Expired or abandoned replies cannot update another workspace. Uncertain revocations are never automatically retried: refresh before manually retrying because the server may already have processed the request. Already-used errors stay visible while the stale list refreshes. Removing the last invitation on a page returns to a populated preceding page.
+
+Verification: 87 React tests and the production build pass; 118 backend tests pass on Windows and Linux. Four new backend workflows cover pagination/code privacy, accepted/expired/revoked states, cross-workspace and role boundaries, and an actual concurrent acceptance/revocation attempt. The twelve-check PostgreSQL smoke includes the same concurrency invariant. All eighteen packaged HTTP checks pass against PostgreSQL/S3/API/two workers. The running local API was restarted with the new routes; compiled bundle delivery, route registration, unauthorized rejection and frontend-proxy readiness were checked. No new rendered desktop/mobile visual inspection is claimed.
+
+Invitation revocation is not a replacement for offboarding existing members or revoking their sessions. Dedicated invitation-administration audit events, automated invitation cleanup and broader organization identity/SSO controls remain follow-up production work. Existing document audit history is unchanged. Billing and email remain disabled.

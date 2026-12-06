@@ -1,0 +1,19 @@
+node_modules/
+dist/
+.venv/
+__pycache__/
+.env
+data/
+*.tsbuildinfo
+
+apps/web/public/pdfjs/
+
+# Local working files and generated artifacts
+/tmp/
+/output/
+/.hallmark/
+*.log
+*.db
+*.sqlite*
+.env.*
+!.env.example

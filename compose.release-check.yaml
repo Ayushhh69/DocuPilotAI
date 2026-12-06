@@ -1,0 +1,112 @@
+# Disposable integration stack. These credentials are synthetic test values.
+# Never use this file as an internet-facing production deployment.
+x-request-logging: &request-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+x-app-env: &app-env
+  ALLOWED_ORIGINS: http://127.0.0.1:18080,http://localhost:18080,http://127.0.0.1:18081,http://localhost:18081
+  DATABASE_URL: postgresql+psycopg://docupilot:release-check-db-only@metadata:5432/docupilot
+  OBJECT_STORAGE: s3
+  S3_ENDPOINT_URL: http://objects:8333
+  S3_BUCKET: docupilot-release
+  S3_ADDRESSING_STYLE: path
+  AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCESS_KEY_ID: local-release-check
+  AWS_SECRET_ACCESS_KEY: local-release-check-only-password
+  METRICS_TOKEN: local-release-metrics-token-only-20261117
+services:
+  metadata:
+    image: postgres:17
+    ports:
+      - "127.0.0.1:15432:5432"
+    environment:
+      POSTGRES_USER: docupilot
+      POSTGRES_PASSWORD: release-check-db-only
+      POSTGRES_DB: docupilot
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U docupilot"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+    volumes:
+      - check-postgres:/var/lib/postgresql/data
+    mem_limit: 512m
+  objects:
+    image: chrislusf/seaweedfs@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+    environment:
+      AWS_ACCESS_KEY_ID: local-release-check
+      AWS_SECRET_ACCESS_KEY: local-release-check-only-password
+      S3_BUCKET: docupilot-release
+    volumes:
+      - check-objects:/data
+    mem_limit: 768m
+  api:
+    build: .
+    logging: *request-logging
+    environment: *app-env
+    ports:
+      - "127.0.0.1:18080:8000"
+    depends_on:
+      metadata:
+        condition: service_healthy
+      objects:
+        condition: service_started
+    mem_limit: 768m
+    cpus: 2
+    pids_limit: 128
+  api-peer:
+    profiles: ["throttle-check"]
+    build: .
+    logging: *request-logging
+    environment: *app-env
+    ports:
+      - "127.0.0.1:18081:8000"
+    depends_on:
+      api:
+        condition: service_started
+    mem_limit: 768m
+    cpus: 2
+    pids_limit: 128
+  worker-a:
+    build: .
+    logging: *request-logging
+    command: ["python", "-m", "apps.api.worker"]
+    environment:
+      <<: *app-env
+      WORKER_INSTANCE_ID: release-worker-a
+    depends_on:
+      api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; from pathlib import Path; from apps.api.database import worker_alive; raise SystemExit(0 if worker_alive(Path('/app/data'),os.environ['WORKER_INSTANCE_ID']) else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 128
+    stop_grace_period: 150s
+  worker-b:
+    build: .
+    logging: *request-logging
+    command: ["python", "-m", "apps.api.worker"]
+    environment:
+      <<: *app-env
+      WORKER_INSTANCE_ID: release-worker-b
+    depends_on:
+      api:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os; from pathlib import Path; from apps.api.database import worker_alive; raise SystemExit(0 if worker_alive(Path('/app/data'),os.environ['WORKER_INSTANCE_ID']) else 1)"]
+      interval: 10s
+      timeout: 5s
+      retries: 3
+    mem_limit: 2g
+    cpus: 2
+    pids_limit: 128
+    stop_grace_period: 150s
+volumes:
+  check-postgres:
+  check-objects:

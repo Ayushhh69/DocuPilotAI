@@ -1,0 +1,107 @@
+/* Hallmark · theme: Dusk (by request) · redesign: full · signature: original invoice beside its review · hero: Stage (/welcome), sign-in first (/) · scope: site and app */
+/* Hallmark · reworded "Your finance team has more to do than retype invoices." to "Spend less time retyping invoices." · shorter opening */
+/* Critique: The sample and the review queue belong above the supporting product copy. */
+:root {
+  --dusk-slate: #192535;
+  --dusk-deep: #101924;
+  --dusk-line: #3b495a;
+  --dusk-text: #f6ede0;
+  --dusk-caption: #c0cbd7;
+  --dusk-action: #f4c486;
+  --dusk-field: #8492a4;
+  --dusk-paper: #f8f4eb;
+  --dusk-paper-edge: #e1d8ca;
+  --dusk-paper-ink: #2a3442;
+  --dusk-paper-caption: #4d5a6a;
+  --dusk-paper-link: #71411f;
+  --dusk-focus-light: #80501f;
+  --dusk-focus-dark: #f4c486;
+  --dusk-display: Georgia, 'Times New Roman', serif;
+  --dusk-width: 1280px;
+  --dusk-gutter: clamp(18px, 4vw, 44px);
+}
+html, body { overflow-x: clip; }
+.dusk-welcome h1, .dusk-welcome h2, .dusk-workspace h1, .dusk-workspace h2, .recovery-shell h1 {
+  min-width: 0;
+  overflow-wrap: break-word;
+  text-wrap: balance;
+}
+.dusk-welcome .welcome-hero .welcome-content {
+  max-width: var(--dusk-width);
+  padding: clamp(34px, 5vw, 68px) var(--dusk-gutter) clamp(28px, 4vw, 54px);
+}
+.dusk-welcome .welcome-story > h1 { max-width: 15ch; }
+.dusk-welcome .welcome-description { font-size: clamp(14px, 1.25vw, 17px); }
+.dusk-welcome .welcome-try-link { margin-bottom: 10px; }
+.dusk-tour .welcome-hero { border-bottom: 1px solid var(--dusk-line); }
+.dusk-access-band { max-width: var(--dusk-width); margin: 0 auto; padding: 28px var(--dusk-gutter) 40px; }
+.dusk-welcome :is(.experience-section,.welcome-problems,.workflow-tour) { max-width: var(--dusk-width); }
+.dusk-welcome :is(.experience-section,.experience-heading h2,.handoff-story-copy h3,.experience-faq summary) { color: var(--dusk-text); }
+.dusk-welcome :is(.experience-heading > p,.sample-progress,.experience-next,.handoff-story-copy p,.experience-faq details p) {
+  color: var(--dusk-caption);
+}
+.dusk-welcome :is(.sample-section,.value-section,.experience-faq,.experience-faq details) { border-color: var(--dusk-line); }
+.dusk-welcome :is(.sample-source,.sample-draft,.value-inputs,.handoff-folder) {
+  color: var(--dusk-paper-ink);
+  background: var(--dusk-paper);
+  border: 1px solid var(--dusk-paper-edge);
+  box-shadow: none;
+  color-scheme: light;
+}
+.dusk-welcome :is(.sample-source,.sample-draft,.value-inputs) :is(p,label,small,th,td,span,.sample-panel-heading) {
+  color: var(--dusk-paper-caption);
+}
+.dusk-welcome .sample-paper :is(.sample-paper-label,.sample-paper-foot,th,td) { color: var(--dusk-paper-ink); }
+.dusk-welcome :is(.sample-source-download,.sample-locate,.sample-reset) { color: var(--dusk-paper-link); }
+.dusk-welcome :is(.experience-next a,.handoff-story-copy a) { color: var(--dusk-action); }
+.dusk-welcome :is(.sample-source,.sample-draft,.value-inputs,.workflow-tour) :focus-visible {
+  outline: 2px solid var(--dusk-focus-light);
+  outline-offset: 3px;
+}
+.dusk-welcome :is(.sample-draft,.value-inputs) input { border-color: var(--dusk-paper-caption); }
+.dusk-welcome .welcome-account .auth-card :is(input,select) { border-color: var(--dusk-field); }
+.recovery-shell { background: var(--dusk-deep); color: var(--dusk-text); }
+.recovery-shell .auth-card {
+  background: var(--dusk-slate);
+  border-color: var(--dusk-line);
+  box-shadow: none;
+  color-scheme: dark;
+}
+.recovery-shell .auth-card h1 { color: var(--dusk-text); font-family: var(--dusk-display); font-weight: 400; }
+.recovery-shell .auth-card :is(p,.field,.settings-message) { color: var(--dusk-caption); }
+.recovery-shell .auth-card .settings-message { background: var(--dusk-deep); border-color: var(--dusk-line); }
+.recovery-shell .auth-card input { color: var(--dusk-text); background: var(--dusk-deep); border-color: var(--dusk-field); }
+.recovery-shell .recovery-back { color: var(--dusk-action); }
+.recovery-shell :focus-visible { outline: 2px solid var(--dusk-focus-dark); outline-offset: 4px; }
+.recovery-shell .primary { background: var(--dusk-action); color: var(--dusk-deep); }
+.dusk-workspace .overview-panel { display: grid; gap: 16px; }
+.dusk-workspace .overview-bottom { grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); }
+.dusk-workspace .overview-hero {
+  min-height: 0;
+  padding: clamp(20px, 3vw, 32px);
+  background: var(--dusk-slate);
+  border: 1px solid var(--dusk-line);
+  color: var(--dusk-text);
+}
+.dusk-workspace .overview-hero h2 { color: var(--dusk-text); max-width: 28ch; font-family: var(--dusk-display); font-weight: 400; }
+.dusk-workspace .overview-hero p { color: var(--dusk-caption); }
+.dusk-workspace :is(.stat strong,.amount) { font-variant-numeric: tabular-nums; }
+.dusk-workspace .table-card { min-width: 0; box-shadow: none; }
+.dusk-workspace .table-scroll { overscroll-behavior-inline: contain; }
+.dusk-workspace .review-fields { min-width: 0; }
+.dusk-workspace .review-form-heading .eyebrow { display: none; }
+.dusk-workspace .review-save-bar { border-top-width: 2px; }
+.dusk-workspace :is(.team-content,.export-center,.settings-body) { min-width: 0; }
+.dusk-workspace :is(.export-builder,.export-library,.export-history-card,.record-storage,.review-check-card) { box-shadow: none; }
+.dusk-workspace :focus-visible { outline: 2px solid var(--dusk-focus-light); outline-offset: 3px; }
+[data-theme=dark] .dusk-workspace :focus-visible, .dusk-workspace .overview-hero :focus-visible { outline-color: var(--dusk-focus-dark); }
+@media (max-width: 760px) {
+  .dusk-workspace .overview-bottom, .dusk-welcome .sample-workbench { grid-template-columns: minmax(0, 1fr); }
+}
+
+.dusk-welcome .sample-progress > .complete { color: var(--dusk-caption); }
+.dusk-welcome .workflow-tour .workflow-step-tabs button span { color: var(--dusk-paper-ink); }
+.dusk-welcome .welcome-preview .preview-check-row small { color: var(--dusk-text); }
+.recovery-shell .auth-card .settings-message { color: var(--dusk-text); }
+.dusk-welcome .workflow-tour .tour-paper :is(span:first-of-type, .tour-paper-total small) { color: var(--dusk-paper-ink); }
+.recovery-shell .auth-card .settings-message { color: var(--dusk-text) !important; }

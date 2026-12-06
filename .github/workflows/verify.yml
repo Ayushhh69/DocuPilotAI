@@ -1,0 +1,105 @@
+name: Verify application
+on:
+  push:
+  pull_request:
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: npm ci
+      - run: npm run build
+      - run: npm run test:web
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
+      - run: python -m pip install -r apps/api/requirements.lock
+      - run: python -m unittest discover -s tests -v
+      - run: python tests/evidence_geometry_smoke.py
+      - run: docker compose config --quiet
+  object-storage:
+    runs-on: ubuntu-latest
+    services:
+      s3:
+        image: chrislusf/seaweedfs@sha256:ccad23e18639c8b98cee17e7100b95830a06077b56d8e5b006d6dcf8ec5e94a0
+        env:
+          AWS_ACCESS_KEY_ID: local-release-check
+          AWS_SECRET_ACCESS_KEY: local-release-check-only-password
+          S3_BUCKET: docupilot-release
+        ports:
+          - 8333:8333
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
+      - run: python -m pip install -r apps/api/requirements.lock
+      - run: python tests/s3_smoke.py
+        env:
+          S3_ENDPOINT_URL: http://127.0.0.1:8333
+          S3_BUCKET: docupilot-release
+          AWS_ACCESS_KEY_ID: local-release-check
+          AWS_SECRET_ACCESS_KEY: local-release-check-only-password
+          S3_ADDRESSING_STYLE: path
+  postgresql:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: docupilot
+          POSTGRES_PASSWORD: local-release-database-only
+          POSTGRES_DB: docupilot
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U docupilot"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      TEST_POSTGRES_URL: postgresql://docupilot:local-release-database-only@127.0.0.1:5432/docupilot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
+      - run: python -m pip install -r apps/api/requirements.lock
+      - run: python tests/postgres_smoke.py
+      - run: python tests/postgres_schema_smoke.py
+      - run: python tests/postgres_migration_smoke.py
+  combined-release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: sudo apt-get update && sudo apt-get install -y libgl1 libglib2.0-0
+      - run: python -m pip install -r apps/api/requirements.lock
+      - run: docker compose -p docupilot-combined-check -f compose.release-check.yaml --profile throttle-check up -d --build
+      - run: python tests/release_smoke.py
+      - name: Verify private metrics and request-log correlation
+        run: |
+          python tests/observability_http_smoke.py > observability-probe.json
+          docker compose -p docupilot-combined-check -f compose.release-check.yaml logs --no-log-prefix --no-color --tail 100 api > observability-api-logs.log
+          python tests/observability_http_smoke.py --log-path observability-api-logs.log --probe-report observability-probe.json
+      - name: Verify shared authentication admission and restart persistence
+        run: |
+          python tests/auth_limits_http_smoke.py
+          docker compose -p docupilot-combined-check -f compose.release-check.yaml --profile throttle-check restart api-peer
+          python tests/auth_limits_http_smoke.py --expect-blocked
+      - run: docker compose -p docupilot-combined-check -f compose.release-check.yaml exec -T -e DOCUPILOT_RELEASE_CHECK=1 api python - < tests/purge_storage_smoke.py
+      - run: python tests/combined_stack_smoke.py --disruption
+      - if: failure()
+        run: docker compose -p docupilot-combined-check -f compose.release-check.yaml --profile throttle-check logs --tail 80
+      - if: always()
+        run: docker compose -p docupilot-combined-check -f compose.release-check.yaml --profile throttle-check down

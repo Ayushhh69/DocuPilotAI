@@ -1,0 +1,26 @@
+import {useRef,useState} from 'react';
+import {ArrowRight,Check,FileText,LoaderCircle,Pause,RotateCcw,ShieldCheck,Upload,X,CircleAlert} from 'lucide-react';
+import {type useUploadQueue,validateUpload} from './uploadQueue';
+import './uploads.css';
+
+type Queue=ReturnType<typeof useUploadQueue>;
+export default function UploadCenter({queue,onView}:{queue:Queue;onView:()=>void}){
+ const input=useRef<HTMLInputElement>(null),[drag,setDrag]=useState(false),[note,setNote]=useState('');
+ const received=queue.items.filter(item=>item.status==='received').length;
+ const errors=queue.items.filter(item=>item.status==='error').length;
+ const paused=queue.items.filter(item=>item.status==='paused').length;
+ const select=(files:FileList|null)=>{const skipped=queue.add(files);setNote(skipped?`${skipped} files were not added. Keep up to 100 files in this list; clear finished files to add more.`:'');};
+ return <div className="upload-center"><p className="modal-description">A few invoices or a full batch. Keep working while each file finds its place.</p>
+  <div className={`upload-drop ${drag?'is-dragging':''}`} onDragEnter={event=>{event.preventDefault();setDrag(true);}} onDragOver={event=>event.preventDefault()} onDragLeave={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node))setDrag(false);}} onDrop={event=>{event.preventDefault();setDrag(false);select(event.dataTransfer.files);}}>
+   <span className="upload-drop-icon"><Upload size={25}/></span><div><h3>{drag?'Drop to add your invoices':'Drop your invoices here'}</h3><p>PDF, JPEG, PNG or WebP · Up to 20 MB and 50 pages per file</p></div><button className="primary" onClick={()=>input.current?.click()}><Upload size={16}/>{queue.items.length?'Add files':'Choose files'}</button>
+   <input ref={input} type="file" multiple hidden accept=".pdf,.png,.jpg,.jpeg,.webp" aria-label="Choose invoice files" onChange={event=>{select(event.target.files);event.target.value='';}}/>
+  </div>
+  {note&&<p className="upload-limit" role="alert">{note}</p>}
+  {queue.items.length>0?<section className="upload-batch" aria-label="Upload queue"><header><div><span className="eyebrow">Your batch</span><h3>{received} of {queue.items.length} received {queue.busy&&<LoaderCircle size={16} className="upload-spinner"/>}</h3></div><button className="text-button" disabled={!queue.items.some(item=>['received','error'].includes(item.status))} onClick={queue.clearFinished}>Clear finished</button></header>
+   <div className="upload-batch-track" role="progressbar" aria-label="Batch received" aria-valuemin={0} aria-valuemax={queue.items.length} aria-valuenow={received}><i style={{width:`${received/queue.items.length*100}%`}}/></div>
+   <ol className="upload-file-list">{queue.items.map(item=><li key={item.id} className={`upload-file ${item.status}`}><span className="upload-file-icon">{item.status==='received'?<Check size={19}/>:item.status==='error'?<CircleAlert size={19}/>:<FileText size={19}/>}</span><div className="upload-file-detail"><strong title={item.file.name}>{item.file.name}</strong><div className="upload-file-meta"><span>{item.file.size>=1024*1024?`${(item.file.size/1024/1024).toFixed(1)} MB`:`${Math.max(1,Math.round(item.file.size/1024))} KB`}</span><span aria-live="polite">{item.status==='waiting'?'Waiting':item.status==='uploading'?(item.progress>=99?'Confirming receipt…':`Uploading ${item.progress}%`):item.status==='received'?'Received · processing separately':item.status==='paused'?'Paused':'Needs attention'}</span></div>{item.status==='uploading'&&<progress aria-label={`Uploading ${item.file.name}`} max={100} value={item.progress}/>} {item.message&&<p>{item.message}</p>}</div><div className="upload-file-actions">{['waiting','uploading'].includes(item.status)?<button className="icon-btn" aria-label={`Pause ${item.file.name}`} onClick={()=>queue.pause(item.id)}><Pause size={16}/></button>:<>{['paused','error'].includes(item.status)&&item.retryable&&!validateUpload(item.file)&&<button className="icon-btn" aria-label={`Retry ${item.file.name}`} title="Retry this upload safely" onClick={()=>queue.retry(item.id)}><RotateCcw size={16}/></button>}<button className="icon-btn" aria-label={`Remove ${item.file.name} from upload list`} title="Remove from this list" onClick={()=>queue.remove(item.id)}><X size={16}/></button></>}</div></li>)}</ol>
+   <div className="upload-batch-footer"><p role="status">{queue.busy?'You can close this panel. Keep this tab open while files transfer.':errors?`${errors} file${errors===1?' needs':'s need'} attention. Other files were kept.`:paused?`${paused} file${paused===1?' is':'s are'} paused. Resume when you are ready.`:'Your files are received. Review them once extraction finishes.'}</p><button className="secondary" onClick={onView}>View documents<ArrowRight size={15}/></button></div>
+  </section>:<div className="upload-empty-steps"><span><b>1</b>Bring files in</span><span><b>2</b>Verify the details</span><span><b>3</b>Export with confidence</span></div>}
+  <div className="info-note"><ShieldCheck size={18}/><span>Private to your workspace. No invoice is sent to an external AI provider. Retrying an interrupted attempt won’t create a second document.</span></div>
+ </div>;
+}

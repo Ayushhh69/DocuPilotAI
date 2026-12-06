@@ -1,0 +1,29 @@
+x-request-logging: &request-logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+services:
+  docupilot:
+    build: .
+    logging: *request-logging
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - docupilot-data:/app/data
+    restart: unless-stopped
+  worker:
+    build: .
+    logging: *request-logging
+    command: ["python", "-m", "apps.api.worker"]
+    volumes:
+      - docupilot-data:/app/data
+    restart: unless-stopped
+    stop_grace_period: 150s
+    healthcheck:
+      test: ["CMD", "python", "-c", "from pathlib import Path; import time; p=Path('/app/data/worker.heartbeat'); raise SystemExit(0 if p.exists() and time.time()-p.stat().st_mtime<180 else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+volumes:
+  docupilot-data:
