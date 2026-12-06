@@ -1,0 +1,23 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "services": {
+    "api": {
+      "root": ".",
+      "framework": "fastapi",
+      "entrypoint": "vercel_api:app"
+    },
+    "web": {
+      "root": "apps/web",
+      "framework": "vite",
+      "buildCommand": "npm run build",
+      "outputDirectory": "dist"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/v1/(.*)", "destination": { "service": "api" } },
+    { "source": "/welcome", "destination": { "service": "web", "path": "/index.html" } },
+    { "source": "/recover", "destination": { "service": "web", "path": "/index.html" } },
+    { "source": "/verify", "destination": { "service": "web", "path": "/index.html" } },
+    { "source": "/(.*)", "destination": { "service": "web" } }
+  ]
+}

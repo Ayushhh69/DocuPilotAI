@@ -92,5 +92,7 @@ def review_checks(result):
 
 def refresh_checks(result):
     result['review_checks']=review_checks(result)
-    result['validation_flags']=['Rule-based extraction requires human verification. Confidence scores are not calibrated.',*[check['message'] for check in result['review_checks']['items'] if check['status']=='error']]
+    review_message = ('Enter and verify the details against the original.' if result.get('manual_entry') else
+                      'Rule-based extraction requires human verification. Confidence scores are not calibrated.')
+    result['validation_flags']=[review_message,*[check['message'] for check in result['review_checks']['items'] if check['status']=='error']]
     return result

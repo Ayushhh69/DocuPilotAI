@@ -175,4 +175,14 @@ export default function App(){
 }
 function Stat({title,value,icon,text,color,onClick}:{title:string;value:number;icon:React.ReactNode;text:string;color:string;onClick?:()=>void}){return <button className="stat" onClick={onClick} disabled={!onClick}><div><span>{title}</span><span className={`stat-icon ${color}`}>{icon}</span></div><strong><RollingCount value={value}/></strong><small>{text}</small></button>;}
 const root=document.getElementById('root');
-if(root)createRoot(root).render(<App/>);
+function PublicDemo(){
+ const [audience,setAudience]=useState<CustomerType>('finance');
+ return <Welcome audience={audience} onAudience={setAudience} previewOnly>
+  <div className="auth-card">
+   <h2>Try DocuPilot with a sample invoice</h2>
+   <p>This hosted preview uses a fictional invoice. Workspace sign-in and file uploads are available in the local app.</p>
+   <a href="#try-it" className="primary">Open the sample review</a>
+  </div>
+ </Welcome>;
+}
+if(root)createRoot(root).render(import.meta.env.VITE_DOCUPILOT_UI_ONLY==='1'?<PublicDemo/>:<App/>);

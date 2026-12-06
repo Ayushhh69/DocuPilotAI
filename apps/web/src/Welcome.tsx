@@ -17,11 +17,11 @@ const problems=[
  {icon:ScanLine,pain:'Checking a number you’re unsure about',situation:'An unclear scan, a mistyped total or a repeat bill can mean opening the original again and checking the work twice.',solution:'Keep the evidence beside the details.',help:'Use original-page highlights, amount checks and possible-duplicate comparisons to decide what needs a closer look.'},
  {icon:FolderOpen,pain:'Keeping clients and handoffs separate',situation:'When invoices and spreadsheets are spread across folders, it gets harder to keep each client’s files and review activity together.',solution:'Give each workspace its own trail.',help:'Separate client workspaces and member roles keep the work together. Download approved data with its originals and review report in one handoff pack.'},
 ];
-export default function Welcome({children,audience,onAudience,audienceDisabled=false}:{children:ReactNode;audience:CustomerType;onAudience:(type:CustomerType)=>void;audienceDisabled?:boolean}){
+export default function Welcome({children,audience,onAudience,audienceDisabled=false,previewOnly=false}:{children:ReactNode;audience:CustomerType;onAudience:(type:CustomerType)=>void;audienceDisabled?:boolean;previewOnly?:boolean}){
  const content=audiences[audience];
- const publicTour=window.location.pathname==='/welcome';
+ const publicTour=previewOnly||window.location.pathname==='/welcome';
  return <div className={`welcome-page dusk-welcome ${publicTour?"dusk-tour":"dusk-signin"}`}><HeroBackdrop/>
-  <header className="welcome-header"><a className="brand" href="/welcome" aria-label="DocuPilot home"><span className="brand-mark"><FileText size={22}/></span>DocuPilot<span className="ai">AI</span></a><nav aria-label="Product information"><a href="#try-it">Try the sample</a><a href="#workflow">How it helps</a><a href="#handoff">Handoff packs</a></nav><a className="welcome-access-link" href="#workspace-access">Workspace access<ArrowUpRight size={15}/></a></header>
+  <header className="welcome-header"><a className="brand" href="/welcome" aria-label="DocuPilot home"><span className="brand-mark"><FileText size={22}/></span>DocuPilot<span className="ai">AI</span></a><nav aria-label="Product information"><a href="#try-it">Try the sample</a><a href="#workflow">How it helps</a><a href="#handoff">Handoff packs</a></nav><a className="welcome-access-link" href="#workspace-access">{previewOnly?'About this demo':'Workspace access'}<ArrowUpRight size={15}/></a></header>
   <main>
    <div className="welcome-hero"><div className="welcome-content"><section className="welcome-story" aria-label="Invoice work for your team">
 
@@ -36,13 +36,13 @@ export default function Welcome({children,audience,onAudience,audienceDisabled=f
      <div className="preview-bottom"><span><Users size={14}/>Your team checks the original.</span><span><ShieldCheck size={14}/>Approved data can be exported.</span></div>
     </div>
    </div>{!publicTour&&(<div className="welcome-account" id="workspace-access" tabIndex={-1}>{children}<p className="welcome-account-note"><ShieldCheck size={13}/>Your team reviews the details before an export.<br/>No invoice is sent to an external AI provider.</p></div>)}</div>
-   </div><SampleReview/>
+   </div><SampleReview previewOnly={previewOnly}/>
    <section className="welcome-problems" id="problems" aria-labelledby="invoice-problems-heading"><div className="welcome-section-heading"><h2 id="invoice-problems-heading">The invoice is here.<br/>The usable data still needs work.</h2><p>DocuPilot gives the copying, checking and handoff a place to happen.</p></div><div className="welcome-problem-grid">{problems.map(({icon:Icon,pain,situation,solution,help})=><article key={pain}><div className="welcome-pain-icon"><Icon size={21}/></div><h3>{pain}</h3><p>{situation}</p><div className="welcome-solution"><h4>{solution}</h4><p>{help}</p></div></article>)}</div></section>
    <WorkflowTour/>
-   <HandoffStory/>
+   <HandoffStory previewOnly={previewOnly}/>
    <TimeValueCalculator/>
    {publicTour&&<section className="dusk-access-band"><div className="welcome-account" id="workspace-access" tabIndex={-1}>{children}<p className="welcome-account-note"><ShieldCheck size={13}/>Your team reviews the details before an export.<br/>No invoice is sent to an external AI provider.</p></div></section>}
-   <div className="welcome-final-note"><span><ShieldCheck size={19}/><strong>Built to help you check, not skip the review.</strong></span><p>Extraction can miss details. Your team verifies the original and decides what is ready to approve.</p><a href="#workspace-access">Start with your next invoice<ArrowRight size={16}/></a></div>
+   <div className="welcome-final-note"><span><ShieldCheck size={19}/><strong>Built to help you check, not skip the review.</strong></span><p>Extraction can miss details. Your team verifies the original and decides what is ready to approve.</p><a href={previewOnly?'#try-it':'#workspace-access'}>{previewOnly?'Try a sample invoice':'Start with your next invoice'}<ArrowRight size={16}/></a></div>
   </main><footer className="welcome-footer"><span>DocuPilot AI · Less retyping. A clearer review.</span><span>Invoice preparation and review. Decisions stay with your team.</span></footer>
  </div>;
 }

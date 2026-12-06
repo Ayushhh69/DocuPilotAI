@@ -22,7 +22,7 @@ def check(root):
     except Exception:pass
     heartbeat=root/'worker.heartbeat'
     age=max(0,time.time()-heartbeat.stat().st_mtime) if heartbeat.exists() else None
-    try:worker=worker_alive(root)
+    try:worker=os.environ.get('DOCUPILOT_MANUAL_REVIEW')=='1' or worker_alive(root)
     except Exception:worker=False
     disk=shutil.disk_usage(root).free>=int(os.environ.get('MIN_FREE_DISK_BYTES','104857600'))
     return {'database':database,'schema':schema_ready(root),'storage_writable':writable,'disk_space':disk,'worker':worker,'object_storage':object_storage_ready()}

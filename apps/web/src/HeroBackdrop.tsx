@@ -21,6 +21,7 @@ export default function HeroBackdrop(){
   return()=>{media.removeEventListener('change',sync);document.removeEventListener('visibilitychange',sync);};
  },[]);
  useEffect(()=>{
+  if(import.meta.env.VITE_DOCUPILOT_UI_ONLY==='1'){setConfigured(true);return;}
   const controller=new AbortController();const timeout=setTimeout(()=>controller.abort(),5000);let alive=true;
   fetch('/api/v1/auth/capabilities',{signal:controller.signal}).then(response=>response.ok?response.json():{}).then((data:{unicorn_project_id?:unknown})=>{if(alive&&typeof data.unicorn_project_id==='string'&&/^[A-Za-z0-9_-]{12,100}$/.test(data.unicorn_project_id))setProject(data.unicorn_project_id);}).catch(()=>{}).finally(()=>{clearTimeout(timeout);if(alive)setConfigured(true);});
   return()=>{alive=false;clearTimeout(timeout);controller.abort();};

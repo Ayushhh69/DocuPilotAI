@@ -34,6 +34,17 @@ docker compose up --build
 
 Open [DocuPilot on port 8000](http://127.0.0.1:8000/). Compose runs the compiled frontend, API, and extraction worker. Use [the readiness endpoint](http://127.0.0.1:8000/api/v1/health/ready) to check the database, storage, and worker.
 
+### Vercel Services
+
+The root [Vercel configuration](vercel.json) serves React and FastAPI on one origin. The browser calls `/api/v1/` directly. The Vercel API entrypoint accepts uploads for manual review without an OCR worker.
+
+```powershell
+$env:ALLOWED_ORIGINS = 'http://localhost:8017'
+npx vercel dev --local --listen 8017
+```
+
+For cloud deployments, configure PostgreSQL, private S3-compatible storage, secure cookies, allowed HTTPS origins and hosts, and account verification. Provision the database schema before enabling the API. Vercel Function payload limits also apply to uploads and exports.
+
 ## Architecture
 
 | Layer | Stack |

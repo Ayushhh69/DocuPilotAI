@@ -28,7 +28,7 @@ from apps.api import jobs
 from apps.api.receipts import extract_receipt
 from apps.api.evidence import source_region, ocr_region
 from apps.api.line_extraction import extract_line_items, NUM as TABLE_NUMBER
-from apps.api.review_checks import amount, refresh_checks
+from apps.api.review_checks import AMOUNTS, REQUIRED, amount, refresh_checks
 from apps.api.duplicates import find_candidates
 from apps.api.database import connect_workspace, postgres, workspace_ids, bootstrap_lock
 from apps.api.hardening import install_hardening
@@ -216,7 +216,8 @@ def usage():
 async def upload(file: UploadFile, tasks: BackgroundTasks, idempotency_key: str|None=Header(default=None,max_length=128)):
     content = await file.read(20 * 1024 * 1024 + 1)
     doc_id=await run_in_threadpool(intake,file.filename,content,idempotency_key)
-    if os.environ.get('DOCUPILOT_INLINE_JOBS')=='1':tasks.add_task(process_inline, storage())
+    if os.environ.get('DOCUPILOT_INLINE_JOBS')=='1' and os.environ.get('DOCUPILOT_MANUAL_REVIEW')!='1':
+        tasks.add_task(process_inline, storage())
     return public(get(doc_id))
 
 def intake(filename,content,idempotency_key=None):
@@ -261,8 +262,21 @@ def intake(filename,content,idempotency_key=None):
             if used + pages > 300: raise HTTPException(403, 'Local workspace page limit reached (300)')
             backend=ArtifactStore(storage()).put(doc_id,content,mime)
             record_artifact(c,doc_id,backend,content,now())
-            c.execute('INSERT INTO documents(id,name,mime,pages,status,created,object_backend) VALUES(?,?,?,?,?,?,?)', (doc_id, name, mime, pages, 'queued', now(),backend))
-            jobs.enqueue(c,doc_id)
+            manual = os.environ.get('DOCUPILOT_MANUAL_REVIEW') == '1'
+            status, result = 'queued', None
+            if manual:
+                currency = c.execute("SELECT value FROM settings WHERE key='default_currency'").fetchone()
+                fields = {key: {'value': '', 'raw': '', 'confidence': 'Manual entry', 'evidence': []}
+                          for key in dict.fromkeys((*REQUIRED, 'gstin', *AMOUNTS))}
+                result = json.dumps(refresh_checks({
+                    'fields': fields, 'currency': currency['value'] if currency else 'INR',
+                    'line_items': [], 'schema_version': 'invoice.v1', 'manual_entry': True,
+                }))
+                status = 'review_required'
+            c.execute('INSERT INTO documents(id,name,mime,pages,status,created,object_backend,result) VALUES(?,?,?,?,?,?,?,?)',
+                      (doc_id, name, mime, pages, status, now(), backend, result))
+            if not manual:
+                jobs.enqueue(c,doc_id)
             event(c, 'document.uploaded', doc_id)
             if receipt:c.execute('INSERT INTO upload_receipts(idempotency_hash,document_id,payload_hash,created) VALUES(?,?,?,?)',(receipt,doc_id,payload_hash,now()))
     return doc_id

@@ -12,6 +12,7 @@ apps/web/public/pdfjs/
 /tmp/
 /output/
 /.hallmark/
+/.vercel/
 *.log
 *.db
 *.sqlite*

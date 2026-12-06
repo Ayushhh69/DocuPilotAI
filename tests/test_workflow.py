@@ -61,6 +61,30 @@ class WorkflowTests(unittest.TestCase):
         self.assertEqual(workbook['Line items']['G2'].value,'500.00');self.assertEqual(workbook['Line items'].max_row,3)
         workbook.close()
 
+    def test_manual_upload_can_be_reviewed_and_exported_without_a_worker(self):
+        from unittest.mock import patch
+
+        content = self.fixture()
+        with patch.dict(os.environ, {'DOCUPILOT_MANUAL_REVIEW': '1'}), patch.object(self.api.jobs, 'enqueue') as enqueue:
+            upload = self.client.post('/api/v1/documents', files={'file': ('manual.pdf', content, 'application/pdf')})
+            upload.raise_for_status()
+            doc = upload.json()
+            enqueue.assert_not_called()
+        self.assertEqual(doc['status'], 'review_required')
+        self.assertTrue(doc['result']['manual_entry'])
+        self.assertFalse(any(field['value'] for field in doc['result']['fields'].values()))
+        self.assertEqual(self.client.get(f"/api/v1/documents/{doc['id']}/original").content, content)
+        saved = self.client.patch(f"/api/v1/documents/{doc['id']}/review", json={
+            'version': doc['version'], 'items': [], 'approve': True,
+            'fields': {'supplier_name': 'Manual supplier', 'invoice_number': 'M-123',
+                       'invoice_date': '2026-11-28', 'invoice_total': '15.00'},
+        })
+        saved.raise_for_status()
+        self.assertEqual(saved.json()['status'], 'approved')
+        exported = self.client.post('/api/v1/exports', json={'ids': [doc['id']], 'format': 'csv'})
+        exported.raise_for_status()
+        self.assertIn(b'Manual supplier', exported.content)
+
     def test_storage_reports_original_and_saved_review_only_in_own_workspace(self):
         from hashlib import sha256
 

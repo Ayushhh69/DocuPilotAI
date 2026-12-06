@@ -1,0 +1,14 @@
+/.git
+/.venv
+/.hallmark
+/data
+/output
+/tmp
+/docs
+/tests
+/apps/web/test
+/apps/web/dist
+/apps/web/public/pdfjs
+/node_modules
+/.env*
+/*.jpg
